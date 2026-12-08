@@ -2,15 +2,24 @@
 Django settings for deteksi_project.
 Sistem Deteksi Kemacetan Lalu Lintas (versi Django).
 """
+import os
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = "django-insecure-deteksi-kemacetan-local-dev-key"
+SECRET_KEY = os.environ.get(
+    "SECRET_KEY", "django-insecure-deteksi-kemacetan-local-dev-key"
+)
 
-DEBUG = True
+DEBUG = os.environ.get("DEBUG", "True").lower() in ("true", "1", "yes")
 
-ALLOWED_HOSTS = ["127.0.0.1", "localhost"]
+ALLOWED_HOSTS = ["*"]
+
+CSRF_TRUSTED_ORIGINS = [
+    "https://*.onrender.com",
+    "https://*.up.railway.app",
+    "https://*.hf.space",
+]
 
 INSTALLED_APPS = [
     "django.contrib.staticfiles",
@@ -19,6 +28,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
@@ -49,6 +59,7 @@ USE_I18N = True
 USE_TZ = True
 
 STATIC_URL = "/static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 
 # Batas ukuran payload upload: 10 MB (sama seperti Flask MAX_CONTENT_LENGTH)
